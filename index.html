@@ -1,0 +1,1192 @@
+<!DOCTYPE html>
+<html lang="id" class="dark scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>COSMOS-X // Eksplorasi Alam Semesta Interaktif</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Orbitron, Space Grotesk & Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        display: ['Orbitron', 'sans-serif'],
+                        heading: ['Space Grotesk', 'sans-serif'],
+                        sans: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        cosmos: {
+                            bg: '#05070f',
+                            card: 'rgba(13, 18, 36, 0.65)',
+                            cyan: '#00f0ff',
+                            purple: '#9d4edd',
+                            gold: '#ffb703'
+                        }
+                    },
+                    animation: {
+                        'spin-slow': 'spin 24s linear infinite',
+                        'pulse-glow': 'pulseGlow 3s ease-in-out infinite',
+                    },
+                    keyframes: {
+                        pulseGlow: {
+                            '0%, 100%': { opacity: 0.6, transform: 'scale(1)' },
+                            '50%': { opacity: 1, transform: 'scale(1.05)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #05070f;
+            color: #f8fafc;
+            overflow-x: hidden;
+        }
+
+        /* Canvas Latar Belakang Penuh */
+        #starfield-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        /* Efek Glassmorphism Kosmik */
+        .cosmic-glass {
+            background: linear-gradient(135deg, rgba(16, 22, 46, 0.72) 0%, rgba(8, 11, 24, 0.85) 100%);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(0, 240, 255, 0.16);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.6);
+            transition: border-color 0.3s ease, box-shadow 0.3s ease, transform 0.3s ease;
+        }
+
+        .cosmic-glass:hover {
+            border-color: rgba(0, 240, 255, 0.4);
+            box-shadow: 0 12px 40px -10px rgba(0, 240, 255, 0.2);
+        }
+
+        /* Neon Text Glow */
+        .text-glow-cyan {
+            text-shadow: 0 0 20px rgba(0, 240, 255, 0.55);
+        }
+        .text-glow-purple {
+            text-shadow: 0 0 24px rgba(157, 78, 221, 0.65);
+        }
+
+        /* Custom Range Slider */
+        input[type=range] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: transparent;
+        }
+        input[type=range]::-webkit-slider-runnable-track {
+            height: 6px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.12);
+        }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            height: 18px;
+            width: 18px;
+            border-radius: 50%;
+            background: #00f0ff;
+            box-shadow: 0 0 12px #00f0ff;
+            cursor: pointer;
+            margin-top: -6px;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #05070f; }
+        ::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 99px; }
+        ::-webkit-scrollbar-thumb:hover { background: #00f0ff; }
+    </style>
+</head>
+<body class="font-sans antialiased selection:bg-cyan-400 selection:text-slate-950">
+
+    <!-- Canvas Bintang & Supernova Interaktif -->
+    <canvas id="starfield-canvas"></canvas>
+
+    <!-- Notifikasi Toast Kosmik -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- NAVBAR -->
+    <header class="sticky top-0 z-40 border-b border-cyan-500/15 bg-[#05070f]/75 backdrop-blur-xl">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+            <!-- Brand Logo -->
+            <a href="#" class="flex items-center gap-3 group">
+                <div class="relative w-9 h-9 rounded-xl bg-gradient-to-br from-cyan-400 via-purple-600 to-amber-400 p-[1.5px] shadow-lg shadow-cyan-500/20">
+                    <div class="w-full h-full bg-[#05070f] rounded-[10px] flex items-center justify-center">
+                        <i data-lucide="orbit" class="w-5 h-5 text-cyan-400 group-hover:rotate-90 transition-transform duration-500"></i>
+                    </div>
+                </div>
+                <div class="flex flex-col">
+                    <span class="font-display font-black text-lg tracking-wider text-white">COSMOS<span class="text-cyan-400">-X</span></span>
+                    <span class="text-[10px] font-heading tracking-[0.25em] text-slate-400 uppercase -mt-1">Deep Space Lab</span>
+                </div>
+            </a>
+
+            <!-- Menu Navigasi -->
+            <nav class="hidden md:flex items-center gap-8 text-sm font-medium text-slate-300">
+                <a href="#simulasi-orbit" class="hover:text-cyan-400 transition-colors">Simulasi Orbit</a>
+                <a href="#kalkulator-planet" class="hover:text-cyan-400 transition-colors">Fisika Planet</a>
+                <a href="#sinyal-kosmik" class="hover:text-cyan-400 transition-colors">Sinyal Luar Angkasa</a>
+                <a href="#game-asteroid" class="hover:text-amber-400 transition-colors flex items-center gap-1.5 text-amber-300">
+                    <i data-lucide="gamepad-2" class="w-4 h-4"></i> Warp Drive
+                </a>
+            </nav>
+
+            <!-- Kontrol Audio & Interaksi -->
+            <div class="flex items-center gap-3">
+                <button id="audio-toggle" onclick="toggleAudio()" class="flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-heading font-semibold border border-cyan-500/30 bg-cyan-500/10 text-cyan-300 hover:bg-cyan-500/20 transition-all">
+                    <i id="audio-icon" data-lucide="volume-2" class="w-4 h-4"></i>
+                    <span id="audio-label" class="hidden sm:inline">Audio: ON</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 pb-24">
+
+        <!-- 1. HERO SECTION -->
+        <section class="pt-14 pb-20 md:pt-24 md:pb-28 text-center flex flex-col items-center relative">
+            <!-- Cahaya Nebula Latar -->
+            <div class="absolute top-10 left-1/2 -translate-x-1/2 w-[320px] sm:w-[650px] h-[300px] bg-gradient-to-r from-cyan-500/20 via-purple-600/25 to-amber-500/15 blur-[110px] rounded-full pointer-events-none -z-10"></div>
+
+            <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-heading tracking-wider uppercase bg-purple-500/15 border border-purple-400/30 text-purple-300 mb-6">
+                <span class="w-2 h-2 rounded-full bg-cyan-400 animate-ping"></span>
+                <span>Klik di mana saja untuk memicu ledakan Supernova</span>
+            </div>
+
+            <h1 class="font-display text-4xl sm:text-6xl md:text-7xl font-black tracking-tight max-w-5xl leading-[1.1] mb-6">
+                JELAJAHI MISTERI <br>
+                <span class="text-transparent bg-clip-text bg-gradient-to-r from-cyan-300 via-purple-400 to-amber-300 text-glow-cyan">
+                    ALAM SEMESTA
+                </span>
+            </h1>
+
+            <p class="text-slate-300 text-base sm:text-lg max-w-2xl mb-10 leading-relaxed">
+                Laboratorium antariksa interaktif di browser Anda. Kendalikan gravitasi orbit tata surya, hitung umur Anda di planet lain, dekripsi transmisi kosmik, dan kemudikan pesawat melewati hujan meteor.
+            </p>
+
+            <div class="flex flex-col sm:flex-row items-center gap-4 w-full sm:w-auto">
+                <a href="#simulasi-orbit" class="w-full sm:w-auto px-8 py-4 rounded-2xl font-heading font-bold text-slate-950 bg-gradient-to-r from-cyan-400 to-cyan-300 hover:from-cyan-300 hover:to-white shadow-lg shadow-cyan-400/30 flex items-center justify-center gap-2.5 transition-all active:scale-95">
+                    <i data-lucide="compass" class="w-5 h-5"></i>
+                    <span>Mulai Eksplorasi Orbit</span>
+                </a>
+                <a href="#game-asteroid" class="w-full sm:w-auto px-8 py-4 rounded-2xl font-heading font-bold text-white cosmic-glass hover:border-amber-400/60 flex items-center justify-center gap-2.5 transition-all active:scale-95">
+                    <i data-lucide="rocket" class="w-5 h-5 text-amber-400"></i>
+                    <span>Mainkan Warp Drive</span>
+                </a>
+            </div>
+        </section>
+
+        <!-- 2. SIMULASI GRAVITASI & OBJEK KOSMIK INTERAKTIF -->
+        <section id="simulasi-orbit" class="py-16 border-t border-white/10">
+            <div class="flex flex-col md:flex-row md:items-end justify-between mb-10 gap-4">
+                <div>
+                    <span class="text-xs font-display tracking-[0.2em] text-cyan-400 uppercase">Modul 01 // Observatorium</span>
+                    <h2 class="font-heading text-3xl sm:text-4xl font-bold mt-1">Simulasi Orbit & Objek Kosmik</h2>
+                </div>
+                <p class="text-sm text-slate-400 max-w-md">
+                    Pilih objek luar angkasa untuk memindai data telemetri real-time, ubah kecepatan waktu orbit, atau luncurkan wahana antariksa.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+                <!-- Canvas Simulasi Tata Surya (7 Kolom) -->
+                <div class="lg:col-span-7 cosmic-glass rounded-3xl p-4 sm:p-6 flex flex-col justify-between relative overflow-hidden">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-3 z-10">
+                        <div class="flex items-center gap-2">
+                            <span class="px-2.5 py-1 rounded-lg bg-cyan-500/15 border border-cyan-500/30 text-cyan-300 text-xs font-mono">
+                                LIVE RADAR
+                            </span>
+                            <span id="probe-status" class="text-xs text-slate-400 font-mono">Wahana: Siap Luncur</span>
+                        </div>
+                        <button onclick="launchProbe()" class="px-3.5 py-1.5 rounded-xl text-xs font-heading font-bold bg-amber-400/20 text-amber-300 border border-amber-400/40 hover:bg-amber-400/30 transition-all flex items-center gap-1.5 active:scale-95">
+                            <i data-lucide="send" class="w-3.5 h-3.5"></i>
+                            <span>Luncurkan Wahana</span>
+                        </button>
+                    </div>
+
+                    <!-- Area Canvas Orbit -->
+                    <div class="relative w-full h-[320px] sm:h-[380px] rounded-2xl bg-[#03050a]/90 border border-white/5 overflow-hidden">
+                        <canvas id="solar-canvas" class="w-full h-full block cursor-crosshair"></canvas>
+                    </div>
+
+                    <!-- Kontrol Kecepatan Orbit -->
+                    <div class="mt-4 pt-3 border-t border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div class="flex items-center gap-3 flex-1">
+                            <i data-lucide="gauge" class="w-4 h-4 text-cyan-400"></i>
+                            <span class="text-xs font-medium text-slate-300 whitespace-nowrap">Kecepatan Orbit:</span>
+                            <input id="orbit-speed-slider" type="range" min="0" max="5" step="0.2" value="1.2" class="w-full">
+                            <span id="orbit-speed-val" class="text-xs font-mono text-cyan-400 w-10 text-right">1.2x</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Panel Telemetri Objek Terpilih (5 Kolom) -->
+                <div class="lg:col-span-5 cosmic-glass rounded-3xl p-6 flex flex-col justify-between">
+                    <div>
+                        <span class="text-xs font-mono text-purple-400 uppercase tracking-wider">Pilih Target Pemindaian</span>
+                        <!-- Tombol Pilihan Objek Kosmik -->
+                        <div id="celestial-selector" class="grid grid-cols-2 sm:grid-cols-3 gap-2 mt-3 mb-6">
+                            <!-- Diisi via JS -->
+                        </div>
+
+                        <!-- Kartu Detail Objek -->
+                        <div class="p-5 rounded-2xl bg-white/[0.03] border border-white/10">
+                            <div class="flex items-center justify-between mb-2">
+                                <h3 id="obj-name" class="font-display text-2xl font-bold text-cyan-300">Bumi</h3>
+                                <span id="obj-type" class="px-2.5 py-0.5 rounded-full text-[11px] font-mono bg-purple-500/20 text-purple-300 border border-purple-500/30">Planet Terestrial</span>
+                            </div>
+                            <p id="obj-desc" class="text-sm text-slate-300 leading-relaxed mb-5">
+                                Satu-satunya dunia yang diketahui memiliki kehidupan dan air cair stabil di permukaannya, dilindungi oleh medan magnet kuat.
+                            </p>
+
+                            <!-- Grid Statistik Real-time -->
+                            <div class="grid grid-cols-2 gap-3">
+                                <div class="p-3 rounded-xl bg-[#05070f]/80 border border-white/5">
+                                    <div class="text-[11px] text-slate-400 uppercase">Suhu Rata-rata</div>
+                                    <div id="obj-temp" class="font-mono font-bold text-base text-amber-300 mt-0.5">15 °C</div>
+                                </div>
+                                <div class="p-3 rounded-xl bg-[#05070f]/80 border border-white/5">
+                                    <div class="text-[11px] text-slate-400 uppercase">Gravitasi</div>
+                                    <div id="obj-gravity" class="font-mono font-bold text-base text-cyan-300 mt-0.5">9.81 m/s²</div>
+                                </div>
+                                <div class="p-3 rounded-xl bg-[#05070f]/80 border border-white/5">
+                                    <div class="text-[11px] text-slate-400 uppercase">Jarak dari Matahari</div>
+                                    <div id="obj-distance" class="font-mono font-bold text-base text-purple-300 mt-0.5">149.6 Juta km</div>
+                                </div>
+                                <div class="p-3 rounded-xl bg-[#05070f]/80 border border-white/5">
+                                    <div class="text-[11px] text-slate-400 uppercase">Kecepatan Orbit</div>
+                                    <div id="obj-velocity" class="font-mono font-bold text-base text-emerald-300 mt-0.5">29.78 km/s</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-5 pt-4 border-t border-white/10 flex items-center justify-between text-xs text-slate-400">
+                        <span>Sensor Spektrometer: <strong class="text-emerald-400">AKTIF</strong></span>
+                        <span class="font-mono">ID: SEC-09X</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. KALKULATOR BERAT BADAN & UMUR ANTAR-PLANET -->
+        <section id="kalkulator-planet" class="py-16 border-t border-white/10">
+            <div class="mb-10">
+                <span class="text-xs font-display tracking-[0.2em] text-purple-400 uppercase">Modul 02 // Relativitas & Gravitasi</span>
+                <h2 class="font-heading text-3xl sm:text-4xl font-bold mt-1">Kalkulator Berat & Umur di Planet Lain</h2>
+                <p class="text-sm text-slate-400 mt-2 max-w-2xl">
+                    Karena perbedaan massa planet dan lama revolusi mengelilingi Matahari, berat badan serta usia Anda berubah drastis di dunia lain.
+                </p>
+            </div>
+
+            <div class="cosmic-glass rounded-3xl p-6 sm:p-8">
+                <!-- Input Pengguna -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 pb-8 border-b border-white/10">
+                    <div>
+                        <label for="input-weight" class="block text-xs font-heading uppercase tracking-wider text-cyan-300 mb-2">
+                            Berat Badan Anda di Bumi (kg)
+                        </label>
+                        <div class="relative">
+                            <input id="input-weight" type="number" min="1" max="500" value="65" oninput="calculatePlanetStats()"
+                                class="w-full px-4 py-3.5 rounded-2xl bg-[#05070f] border border-cyan-500/30 text-white font-mono text-lg focus:outline-none focus:border-cyan-400 transition-colors">
+                            <span class="absolute right-4 top-1/2 -translate-y-1/2 text-xs font-mono text-slate-400">KG</span>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label for="input-age" class="block text-xs font-heading uppercase tracking-wider text-purple-300 mb-2">
+                            Umur Anda di Bumi (Tahun)
+                        </label>
+                        <div class="relative">
+                            <input id="input-age" type="number" min="1" max="150" value="20" oninput="calculatePlanetStats()"
+                                class="w-full px-4 py-3.5 rounded-2xl bg-[#05070f] border border-purple-500/30 text-white font-mono text-lg focus:outline-none focus:border-purple-400 transition-colors">
+                            <span class="absolute right-4 top-1/2 -translate-y-1/2 text-xs font-mono text-slate-400">THN</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Hasil Perbandingan Planet (Mars, Jupiter, Bulan, Titan) -->
+                <div id="planet-results-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 pt-8">
+                    <!-- Diisi secara dinamis oleh JavaScript -->
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. TRANSMISI SINYAL KOSMIK & MINI-GAME ASTEROID DODGE -->
+        <section class="py-16 border-t border-white/10 grid grid-cols-1 lg:grid-cols-12 gap-8">
+            
+            <!-- Generator Fakta & Dekripsi Sinyal Luar Angkasa (5 Kolom) -->
+            <div id="sinyal-kosmik" class="lg:col-span-5 flex flex-col justify-between cosmic-glass rounded-3xl p-6 sm:p-8">
+                <div>
+                    <div class="flex items-center justify-between mb-4">
+                        <span class="text-xs font-display tracking-[0.2em] text-amber-400 uppercase">Modul 03 // Deep Space Radio</span>
+                        <span class="flex items-center gap-1.5 text-[11px] font-mono text-emerald-400">
+                            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span> 1420 MHz
+                        </span>
+                    </div>
+                    <h2 class="font-heading text-2xl sm:text-3xl font-bold mb-3">Transmisi Sinyal Kosmik</h2>
+                    <p class="text-sm text-slate-400 mb-6">
+                        Tangkap gelombang radio dari kedalaman galaksi dan dekripsi fakta menakjubkan tentang alam semesta.
+                    </p>
+
+                    <!-- Layar Dekripsi -->
+                    <div class="p-5 rounded-2xl bg-[#03050a] border border-cyan-500/25 min-h-[170px] flex flex-col justify-between relative overflow-hidden">
+                        <div class="flex items-center justify-between text-[11px] font-mono text-cyan-500/70 mb-2">
+                            <span id="signal-source">SUMBER: PULSAR PSR B1919+21</span>
+                            <span id="signal-code">ENKRIPSI: OK</span>
+                        </div>
+                        <p id="cosmic-fact-text" class="font-heading text-base sm:text-lg text-slate-100 leading-relaxed">
+                            Satu sendok teh materi dari Bintang Neutron memiliki berat sekitar 6 miliar ton — setara dengan berat seluruh gunung Everest.
+                        </p>
+                        <div class="mt-4 h-1 w-full bg-white/5 rounded-full overflow-hidden">
+                            <div id="signal-bar" class="h-full bg-gradient-to-r from-cyan-400 via-purple-500 to-amber-400 w-full transition-all duration-500"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <button onclick="receiveCosmicSignal()" class="mt-6 w-full py-4 rounded-2xl font-heading font-bold text-slate-950 bg-gradient-to-r from-amber-400 to-amber-300 hover:from-amber-300 hover:to-white shadow-lg shadow-amber-400/20 flex items-center justify-center gap-2 transition-all active:scale-95">
+                    <i data-lucide="radio" class="w-5 h-5"></i>
+                    <span>Terima Sinyal Kosmik Baru</span>
+                </button>
+            </div>
+
+            <!-- Mini-Game "Warp Drive: Asteroid Dodge" (7 Kolom) -->
+            <div id="game-asteroid" class="lg:col-span-7 cosmic-glass rounded-3xl p-6 sm:p-8 flex flex-col justify-between">
+                <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+                    <div>
+                        <span class="text-xs font-display tracking-[0.2em] text-cyan-400 uppercase">Modul 04 // Simulasi Pilot</span>
+                        <h2 class="font-heading text-2xl sm:text-3xl font-bold">Warp Drive: Asteroid Dodge</h2>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <div class="px-3.5 py-1.5 rounded-xl bg-[#05070f] border border-white/10 text-xs font-mono">
+                            SKOR: <span id="game-score" class="text-cyan-400 font-bold text-sm">0</span>
+                        </div>
+                        <div class="px-3.5 py-1.5 rounded-xl bg-[#05070f] border border-amber-400/30 text-xs font-mono">
+                            REKOR: <span id="game-highscore" class="text-amber-400 font-bold text-sm">0</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Container Game Canvas -->
+                <div class="relative w-full h-[300px] sm:h-[330px] rounded-2xl bg-[#020308] border border-cyan-500/25 overflow-hidden select-none">
+                    <canvas id="game-canvas" class="w-full h-full block"></canvas>
+
+                    <!-- Overlay Start / Game Over -->
+                    <div id="game-overlay" class="absolute inset-0 bg-[#05070f]/85 backdrop-blur-sm flex flex-col items-center justify-center p-6 text-center z-10">
+                        <div class="w-14 h-14 rounded-2xl bg-cyan-400/15 border border-cyan-400/40 flex items-center justify-center text-cyan-300 mb-3">
+                            <i data-lucide="rocket" class="w-7 h-7"></i>
+                        </div>
+                        <h3 id="game-overlay-title" class="font-display text-xl sm:text-2xl font-bold text-white mb-1">SIAP MELUNCUR, KAPTEN?</h3>
+                        <p id="game-overlay-desc" class="text-xs sm:text-sm text-slate-300 max-w-sm mb-5">
+                            Gunakan tombol panah <span class="text-cyan-300 font-mono">[◀ / ▶]</span> atau geser jari/mouse untuk menghindari hujan asteroid kosmik!
+                        </p>
+                        <button onclick="startGame()" class="px-7 py-3 rounded-xl font-heading font-bold text-slate-950 bg-cyan-400 hover:bg-cyan-300 shadow-lg shadow-cyan-400/30 transition-all active:scale-95">
+                            Mulai Misi Warp
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Kontrol Sentuh Mobile (Kiri & Kanan) -->
+                <div class="mt-4 flex items-center justify-between gap-4">
+                    <p class="text-xs text-slate-400 hidden sm:block">Tip: Gerakkan kursor di dalam layar game atau gunakan tombol kontrol.</p>
+                    <div class="flex items-center gap-3 w-full sm:w-auto justify-center">
+                        <button id="btn-left" class="flex-1 sm:flex-initial px-6 py-3 rounded-xl bg-white/5 hover:bg-cyan-500/20 border border-white/10 active:border-cyan-400 text-cyan-300 flex items-center justify-center gap-1 transition-colors">
+                            <i data-lucide="chevron-left" class="w-5 h-5"></i>
+                            <span class="text-xs font-heading font-bold">KIRI</span>
+                        </button>
+                        <button id="btn-right" class="flex-1 sm:flex-initial px-6 py-3 rounded-xl bg-white/5 hover:bg-cyan-500/20 border border-white/10 active:border-cyan-400 text-cyan-300 flex items-center justify-center gap-1 transition-colors">
+                            <span class="text-xs font-heading font-bold">KANAN</span>
+                            <i data-lucide="chevron-right" class="w-5 h-5"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="border-t border-white/10 bg-[#04060c]/90 backdrop-blur-md py-10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400">
+            <div class="flex items-center gap-2">
+                <i data-lucide="sparkles" class="w-4 h-4 text-cyan-400"></i>
+                <span class="font-display font-bold text-white tracking-wider">COSMOS-X</span>
+                <span>— Interactive Deep Space Observatory</span>
+            </div>
+            <div>
+                Dibangun dengan HTML5 Canvas, Web Audio API & Tailwind CSS
+            </div>
+        </div>
+    </footer>
+
+    <!-- JAVASCRIPT ENGINE -->
+    <script>
+        // Inisialisasi Lucide Icons
+        lucide.createIcons();
+
+        // ==========================================
+        // 1. WEB AUDIO API (Sintesis Efek Suara Kosmik)
+        // ==========================================
+        let audioEnabled = true;
+        let audioCtx = null;
+
+        function initAudio() {
+            if (!audioCtx) {
+                const AudioContext = window.AudioContext || window.webkitAudioContext;
+                audioCtx = new AudioContext();
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        function toggleAudio() {
+            audioEnabled = !audioEnabled;
+            const icon = document.getElementById('audio-icon');
+            const label = document.getElementById('audio-label');
+            if (audioEnabled) {
+                initAudio();
+                icon.setAttribute('data-lucide', 'volume-2');
+                label.textContent = 'Audio: ON';
+                playTone(520, 'sine', 0.15, 0.08);
+            } else {
+                icon.setAttribute('data-lucide', 'volume-x');
+                label.textContent = 'Audio: OFF';
+            }
+            lucide.createIcons();
+        }
+
+        function playTone(freq, type = 'sine', duration = 0.2, vol = 0.08) {
+            if (!audioEnabled) return;
+            try {
+                initAudio();
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(freq * 0.4, audioCtx.currentTime + duration);
+
+                gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + duration);
+            } catch (e) {}
+        }
+
+        function playSupernovaSound() {
+            playTone(180, 'triangle', 0.45, 0.12);
+            setTimeout(() => playTone(320, 'sine', 0.3, 0.06), 60);
+        }
+
+        // ==========================================
+        // 2. FULL-SCREEN STARFIELD & SUPERNOVA CANVAS
+        // ==========================================
+        const starCanvas = document.getElementById('starfield-canvas');
+        const starCtx = starCanvas.getContext('2d');
+        let stars = [];
+        let shockwaves = [];
+        let mousePos = { x: window.innerWidth / 2, y: window.innerHeight / 2 };
+
+        function resizeStarCanvas() {
+            starCanvas.width = window.innerWidth;
+            starCanvas.height = window.innerHeight;
+            initStars();
+        }
+
+        function initStars() {
+            stars = [];
+            const count = Math.min(180, Math.floor((starCanvas.width * starCanvas.height) / 8500));
+            const colors = ['#ffffff', '#00f0ff', '#c77dff', '#ffb703'];
+            for (let i = 0; i < count; i++) {
+                stars.push({
+                    x: Math.random() * starCanvas.width,
+                    y: Math.random() * starCanvas.height,
+                    radius: Math.random() * 1.8 + 0.4,
+                    depth: Math.random() * 0.8 + 0.2,
+                    alpha: Math.random() * 0.8 + 0.2,
+                    twinkleSpeed: Math.random() * 0.02 + 0.005,
+                    color: colors[Math.floor(Math.random() * colors.length)]
+                });
+            }
+        }
+
+        window.addEventListener('resize', resizeStarCanvas);
+        window.addEventListener('mousemove', (e) => {
+            mousePos.x = e.clientX;
+            mousePos.y = e.clientY;
+        });
+
+        // Klik di mana saja menciptakan ledakan partikel Supernova
+        window.addEventListener('click', (e) => {
+            if (e.target.closest('button, input, a')) return;
+            playSupernovaSound();
+            const burstParticles = [];
+            const palette = ['#00f0ff', '#9d4edd', '#ffb703', '#ffffff'];
+            for (let i = 0; i < 28; i++) {
+                const angle = (Math.PI * 2 * i) / 28 + (Math.random() * 0.2);
+                const speed = Math.random() * 4.5 + 1.5;
+                burstParticles.push({
+                    x: e.clientX,
+                    y: e.clientY,
+                    vx: Math.cos(angle) * speed,
+                    vy: Math.sin(angle) * speed,
+                    life: 1,
+                    color: palette[Math.floor(Math.random() * palette.length)]
+                });
+            }
+            shockwaves.push({
+                x: e.clientX,
+                y: e.clientY,
+                radius: 4,
+                alpha: 0.9,
+                particles: burstParticles
+            });
+        });
+
+        function animateStarfield() {
+            starCtx.clearRect(0, 0, starCanvas.width, starCanvas.height);
+
+            const offsetX = (mousePos.x - starCanvas.width / 2) * 0.03;
+            const offsetY = (mousePos.y - starCanvas.height / 2) * 0.03;
+
+            // Gambar bintang dengan efek paralaks & kelap-kelip
+            stars.forEach(s => {
+                s.alpha += s.twinkleSpeed;
+                if (s.alpha > 1 || s.alpha < 0.2) s.twinkleSpeed *= -1;
+
+                const px = (s.x - offsetX * s.depth + starCanvas.width) % starCanvas.width;
+                const py = (s.y - offsetY * s.depth + starCanvas.height) % starCanvas.height;
+
+                starCtx.beginPath();
+                starCtx.arc(px, py, s.radius, 0, Math.PI * 2);
+                starCtx.fillStyle = s.color;
+                starCtx.globalAlpha = Math.max(0.1, Math.min(1, s.alpha));
+                starCtx.fill();
+            });
+
+            // Gambar gelombang kejut Supernova
+            shockwaves.forEach((sw, idx) => {
+                sw.radius += 4.5;
+                sw.alpha -= 0.022;
+
+                starCtx.beginPath();
+                starCtx.arc(sw.x, sw.y, sw.radius, 0, Math.PI * 2);
+                starCtx.strokeStyle = `rgba(0, 240, 255, ${Math.max(0, sw.alpha)})`;
+                starCtx.lineWidth = 2;
+                starCtx.stroke();
+
+                sw.particles.forEach(p => {
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    p.vx *= 0.96;
+                    p.vy *= 0.96;
+                    p.life -= 0.025;
+                    if (p.life > 0) {
+                        starCtx.beginPath();
+                        starCtx.arc(p.x, p.y, 2.2, 0, Math.PI * 2);
+                        starCtx.fillStyle = p.color;
+                        starCtx.globalAlpha = p.life;
+                        starCtx.fill();
+                    }
+                });
+
+                if (sw.alpha <= 0) shockwaves.splice(idx, 1);
+            });
+
+            starCtx.globalAlpha = 1;
+            requestAnimationFrame(animateStarfield);
+        }
+
+        resizeStarCanvas();
+        animateStarfield();
+
+        // ==========================================
+        // 3. SIMULASI ORBIT & DATA OBJEK KOSMIK
+        // ==========================================
+        const celestialObjects = [
+            {
+                id: 'matahari',
+                name: 'Matahari',
+                type: 'Bintang Katai Kuning',
+                temp: '5,500 °C',
+                gravity: '274.0 m/s²',
+                distance: '0 km (Pusat)',
+                velocity: '220 km/s (Galaksi)',
+                color: '#ffb703',
+                orbitRadius: 0,
+                size: 22,
+                speed: 0,
+                desc: 'Bintang pusat tata surya yang menyumbang 99,86% dari total massa seluruh tata surya kita melalui reaksi fusi nuklir.'
+            },
+            {
+                id: 'bumi',
+                name: 'Bumi',
+                type: 'Planet Terestrial',
+                temp: '15 °C',
+                gravity: '9.81 m/s²',
+                distance: '149.6 Juta km',
+                velocity: '29.78 km/s',
+                color: '#00f0ff',
+                orbitRadius: 72,
+                size: 8,
+                speed: 0.018,
+                desc: 'Satu-satunya planet yang diketahui memiliki kehidupan dan air cair stabil di permukaannya, terlindungi atmosfer oksigen-nitrogen.'
+            },
+            {
+                id: 'saturnus',
+                name: 'Saturnus',
+                type: 'Raksasa Gas',
+                temp: '-140 °C',
+                gravity: '10.44 m/s²',
+                distance: '1.43 Miliar km',
+                velocity: '9.68 km/s',
+                color: '#f4a261',
+                orbitRadius: 118,
+                size: 13,
+                hasRing: true,
+                speed: 0.011,
+                desc: 'Terkenal dengan sistem cincin es dan batuan kosmiknya yang spektakuler selebar 282.000 km namun sangat tipis.'
+            },
+            {
+                id: 'blackhole',
+                name: 'Gargantua X-1',
+                type: 'Lubang Hitam Supermasif',
+                temp: '0.00000006 K',
+                gravity: '∞ (Singularity)',
+                distance: '26,000 Tahun Cahaya',
+                velocity: 'Relativistik',
+                color: '#9d4edd',
+                orbitRadius: 155,
+                size: 11,
+                isBlackHole: true,
+                speed: 0.007,
+                desc: 'Wilayah ruang-waktu dengan gravitasi ekstrem di mana cahaya sekalipun tidak dapat lolos setelah melewati Event Horizon.'
+            },
+            {
+                id: 'nebula',
+                name: 'Nebula Orion',
+                type: 'Awan Pembentuk Bintang',
+                temp: '10,000 °C (Ionisasi)',
+                gravity: 'Mikro-gravitasi',
+                distance: '1,344 Tahun Cahaya',
+                velocity: '18 km/s',
+                color: '#ff4d6d',
+                orbitRadius: 185,
+                size: 10,
+                speed: 0.005,
+                desc: 'Laboratorium kelahiran ribuan bintang baru yang terdiri dari gas hidrogen, helium, dan debu kosmik bercahaya.'
+            }
+        ];
+
+        let selectedObjId = 'bumi';
+        let orbitMultiplier = 1.2;
+        let angles = { bumi: 0.5, saturnus: 2.3, blackhole: 4.1, nebula: 1.2 };
+        let probes = [];
+
+        // Render tombol selector objek
+        const selectorContainer = document.getElementById('celestial-selector');
+        celestialObjects.forEach(obj => {
+            const btn = document.createElement('button');
+            btn.id = `btn-obj-${obj.id}`;
+            btn.className = 'px-3 py-2 rounded-xl text-xs font-heading font-bold border transition-all text-left flex items-center gap-2';
+            btn.innerHTML = `<span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${obj.color}"></span><span class="truncate">${obj.name}</span>`;
+            btn.onclick = () => selectCelestialObject(obj.id);
+            selectorContainer.appendChild(btn);
+        });
+
+        function selectCelestialObject(id) {
+            selectedObjId = id;
+            const obj = celestialObjects.find(o => o.id === id);
+            playTone(440, 'sine', 0.15, 0.06);
+
+            // Update style tombol aktif
+            celestialObjects.forEach(item => {
+                const el = document.getElementById(`btn-obj-${item.id}`);
+                if (item.id === id) {
+                    el.className = 'px-3 py-2 rounded-xl text-xs font-heading font-bold border border-cyan-400 bg-cyan-400/20 text-white shadow-md shadow-cyan-400/15 transition-all text-left flex items-center gap-2';
+                } else {
+                    el.className = 'px-3 py-2 rounded-xl text-xs font-heading font-bold border border-white/10 bg-white/5 text-slate-300 hover:border-white/30 transition-all text-left flex items-center gap-2';
+                }
+            });
+
+            // Update panel telemetri
+            document.getElementById('obj-name').textContent = obj.name;
+            document.getElementById('obj-name').style.color = obj.color;
+            document.getElementById('obj-type').textContent = obj.type;
+            document.getElementById('obj-desc').textContent = obj.desc;
+            document.getElementById('obj-temp').textContent = obj.temp;
+            document.getElementById('obj-gravity').textContent = obj.gravity;
+            document.getElementById('obj-distance').textContent = obj.distance;
+            document.getElementById('obj-velocity').textContent = obj.velocity;
+        }
+
+        // Slider kecepatan orbit
+        const speedSlider = document.getElementById('orbit-speed-slider');
+        speedSlider.addEventListener('input', (e) => {
+            orbitMultiplier = parseFloat(e.target.value);
+            document.getElementById('orbit-speed-val').textContent = `${orbitMultiplier.toFixed(1)}x`;
+        });
+
+        // Luncurkan wahana antariksa menuju objek terpilih
+        function launchProbe() {
+            const target = celestialObjects.find(o => o.id === selectedObjId);
+            playTone(680, 'sawtooth', 0.25, 0.06);
+            probes.push({
+                targetId: target.id,
+                progress: 0,
+                trail: []
+            });
+            document.getElementById('probe-status').textContent = `Wahana menuju ${target.name}...`;
+            document.getElementById('probe-status').className = 'text-xs text-amber-300 font-mono';
+        }
+
+        // Render Canvas Tata Surya
+        const solarCanvas = document.getElementById('solar-canvas');
+        const solarCtx = solarCanvas.getContext('2d');
+
+        function resizeSolarCanvas() {
+            const rect = solarCanvas.parentElement.getBoundingClientRect();
+            solarCanvas.width = rect.width;
+            solarCanvas.height = rect.height;
+        }
+        window.addEventListener('resize', resizeSolarCanvas);
+        resizeSolarCanvas();
+
+        function animateSolarSystem() {
+            solarCtx.clearRect(0, 0, solarCanvas.width, solarCanvas.height);
+            const cx = solarCanvas.width / 2;
+            const cy = solarCanvas.height / 2;
+            const scale = Math.min(solarCanvas.width, solarCanvas.height) / 420;
+
+            const positions = {};
+
+            // Matahari di pusat
+            const sunGrad = solarCtx.createRadialGradient(cx, cy, 4, cx, cy, 38 * scale);
+            sunGrad.addColorStop(0, '#fff3b0');
+            sunGrad.addColorStop(0.4, '#ffb703');
+            sunGrad.addColorStop(1, 'rgba(255, 183, 3, 0)');
+            solarCtx.beginPath();
+            solarCtx.arc(cx, cy, 38 * scale, 0, Math.PI * 2);
+            solarCtx.fillStyle = sunGrad;
+            solarCtx.fill();
+
+            solarCtx.beginPath();
+            solarCtx.arc(cx, cy, 16 * scale, 0, Math.PI * 2);
+            solarCtx.fillStyle = '#ffb703';
+            solarCtx.fill();
+            positions['matahari'] = { x: cx, y: cy };
+
+            // Gambar orbit & planet lainnya
+            celestialObjects.forEach(obj => {
+                if (obj.orbitRadius === 0) return;
+                const r = obj.orbitRadius * scale;
+
+                // Garis lintasan orbit
+                solarCtx.beginPath();
+                solarCtx.arc(cx, cy, r, 0, Math.PI * 2);
+                solarCtx.strokeStyle = obj.id === selectedObjId ? 'rgba(0, 240, 255, 0.45)' : 'rgba(255, 255, 255, 0.08)';
+                solarCtx.lineWidth = obj.id === selectedObjId ? 1.5 : 1;
+                solarCtx.stroke();
+
+                // Update posisi sudut
+                angles[obj.id] = (angles[obj.id] || 0) + obj.speed * orbitMultiplier;
+                const px = cx + Math.cos(angles[obj.id]) * r;
+                const py = cy + Math.sin(angles[obj.id]) * r;
+                positions[obj.id] = { x: px, y: py };
+
+                // Indikator seleksi target
+                if (obj.id === selectedObjId) {
+                    solarCtx.beginPath();
+                    solarCtx.arc(px, py, (obj.size + 7) * scale, 0, Math.PI * 2);
+                    solarCtx.strokeStyle = '#00f0ff';
+                    solarCtx.setLineDash([4, 4]);
+                    solarCtx.stroke();
+                    solarCtx.setLineDash([]);
+                }
+
+                // Gambar Cincin Saturnus
+                if (obj.hasRing) {
+                    solarCtx.beginPath();
+                    solarCtx.ellipse(px, py, obj.size * 1.9 * scale, obj.size * 0.65 * scale, -0.4, 0, Math.PI * 2);
+                    solarCtx.strokeStyle = 'rgba(244, 162, 97, 0.75)';
+                    solarCtx.lineWidth = 2.5;
+                    solarCtx.stroke();
+                }
+
+                // Gambar Black Hole Accretion Disk
+                if (obj.isBlackHole) {
+                    solarCtx.beginPath();
+                    solarCtx.arc(px, py, (obj.size + 4) * scale, 0, Math.PI * 2);
+                    solarCtx.strokeStyle = '#c77dff';
+                    solarCtx.lineWidth = 2;
+                    solarCtx.stroke();
+                }
+
+                // Badan Planet
+                solarCtx.beginPath();
+                solarCtx.arc(px, py, obj.size * scale, 0, Math.PI * 2);
+                solarCtx.fillStyle = obj.isBlackHole ? '#05070f' : obj.color;
+                solarCtx.fill();
+
+                // Label Nama Kecil
+                solarCtx.font = '10px "Space Grotesk", sans-serif';
+                solarCtx.fillStyle = '#cbd5e1';
+                solarCtx.fillText(obj.name, px + (obj.size + 6) * scale, py + 3);
+            });
+
+            // Animasi Wahana Antariksa yang diluncurkan
+            probes.forEach((probe, idx) => {
+                probe.progress += 0.015;
+                const start = positions['bumi'];
+                const end = positions[probe.targetId] || { x: cx, y: cy };
+                const curX = start.x + (end.x - start.x) * Math.min(1, probe.progress);
+                const curY = start.y + (end.y - start.y) * Math.min(1, probe.progress);
+
+                probe.trail.push({ x: curX, y: curY });
+                if (probe.trail.length > 18) probe.trail.shift();
+
+                // Jejak wahana
+                solarCtx.beginPath();
+                probe.trail.forEach((pt, i) => {
+                    if (i === 0) solarCtx.moveTo(pt.x, pt.y);
+                    else solarCtx.lineTo(pt.x, pt.y);
+                });
+                solarCtx.strokeStyle = '#ffb703';
+                solarCtx.lineWidth = 2;
+                solarCtx.stroke();
+
+                // Titik wahana
+                solarCtx.beginPath();
+                solarCtx.arc(curX, curY, 3.5, 0, Math.PI * 2);
+                solarCtx.fillStyle = '#ffffff';
+                solarCtx.fill();
+
+                if (probe.progress >= 1) {
+                    document.getElementById('probe-status').textContent = `Wahana tiba di ${probe.targetId.toUpperCase()}!`;
+                    document.getElementById('probe-status').className = 'text-xs text-emerald-400 font-mono';
+                    probes.splice(idx, 1);
+                }
+            });
+
+            requestAnimationFrame(animateSolarSystem);
+        }
+
+        selectCelestialObject('bumi');
+        animateSolarSystem();
+
+        // ==========================================
+        // 4. KALKULATOR BERAT BADAN & UMUR DI PLANET LAIN
+        // ==========================================
+        const planetPhysics = [
+            { name: 'Bulan', gravityRatio: 0.165, yearRatio: 1.0, color: 'from-slate-300 to-slate-400', badge: 'Satelit Bumi' },
+            { name: 'Mars', gravityRatio: 0.38, yearRatio: 1.88, color: 'from-rose-500 to-orange-400', badge: 'Planet Merah' },
+            { name: 'Jupiter', gravityRatio: 2.528, yearRatio: 11.86, color: 'from-amber-400 to-orange-500', badge: 'Raksasa Gas' },
+            { name: 'Titan', gravityRatio: 0.138, yearRatio: 29.45, color: 'from-cyan-400 to-purple-500', badge: 'Bulan Saturnus' }
+        ];
+
+        function calculatePlanetStats() {
+            const weight = Math.max(0, parseFloat(document.getElementById('input-weight').value) || 0);
+            const age = Math.max(0, parseFloat(document.getElementById('input-age').value) || 0);
+            const grid = document.getElementById('planet-results-grid');
+            grid.innerHTML = '';
+
+            planetPhysics.forEach(p => {
+                const newWeight = (weight * p.gravityRatio).toFixed(1);
+                const newAge = (age / p.yearRatio).toFixed(2);
+                const barWidth = Math.min(100, Math.round((p.gravityRatio / 2.6) * 100));
+
+                const card = document.createElement('div');
+                card.className = 'p-5 rounded-2xl bg-[#05070f]/90 border border-white/10 hover:border-cyan-400/40 transition-all flex flex-col justify-between';
+                card.innerHTML = `
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="font-display font-bold text-lg text-white">${p.name}</span>
+                            <span class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-white/10 text-slate-300">${p.badge}</span>
+                        </div>
+                        
+                        <div class="space-y-3 mt-4">
+                            <div>
+                                <div class="text-[11px] text-slate-400 uppercase">Berat Badan Anda</div>
+                                <div class="font-mono text-2xl font-bold text-transparent bg-clip-text bg-gradient-to-r ${p.color}">
+                                    ${newWeight} <span class="text-xs text-slate-400 font-normal">kg</span>
+                                </div>
+                            </div>
+                            <div>
+                                <div class="text-[11px] text-slate-400 uppercase">Umur Anda</div>
+                                <div class="font-mono text-lg font-bold text-slate-100">
+                                    ${newAge} <span class="text-xs text-slate-400 font-normal">tahun planet</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-5 pt-3 border-t border-white/10">
+                        <div class="flex justify-between text-[10px] font-mono text-slate-400 mb-1">
+                            <span>Rasio Gravitasi</span>
+                            <span>${(p.gravityRatio * 100).toFixed(0)}% Bumi</span>
+                        </div>
+                        <div class="w-full h-1.5 bg-white/10 rounded-full overflow-hidden">
+                            <div class="h-full bg-gradient-to-r ${p.color} rounded-full transition-all duration-500" style="width: ${barWidth}%"></div>
+                        </div>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+        calculatePlanetStats();
+
+        // ==========================================
+        // 5. GENERATOR FAKTA & DEKRIPSI SINYAL KOSMIK
+        // ==========================================
+        const cosmicFacts = [
+            { source: 'PULSAR PSR B1919+21', text: 'Satu sendok teh materi dari Bintang Neutron memiliki berat sekitar 6 miliar ton — setara dengan berat seluruh gunung Everest.' },
+            { source: 'VOYAGER-1 TELEMETRY', text: 'Jejak kaki para astronot Apollo di permukaan Bulan akan tetap utuh selama jutaan tahun karena Bulan tidak memiliki atmosfer maupun angin.' },
+            { source: 'GALAKSI ANDROMEDA', text: 'Galaksi Bima Sakti dan Andromeda sedang melaju saling mendekat dengan kecepatan 110 km per detik dan akan bergabung dalam 4,5 miliar tahun.' },
+            { source: 'EXOPLANET 55 CANCRI E', text: 'Terdapat planet ekstrasurya bernama 55 Cancri e yang permukaannya diperkirakan tertutup oleh lapisan grafit dan berlian murni.' },
+            { source: 'SATURNUS PROBE CASSINI', text: 'Jika ada lautan yang cukup besar untuk menampung Saturnus, planet raksasa ini akan mengapung karena massa jenisnya lebih ringan dari air.' },
+            { source: 'KEPLER-16B OBSERVATORY', text: 'Di planet Kepler-16b, Anda akan melihat dua matahari terbenam di cakrawala dan memiliki dua bayangan tubuh sekaligus.' }
+        ];
+        let factIndex = 0;
+        let scrambleInterval = null;
+
+        function receiveCosmicSignal() {
+            playTone(760, 'sine', 0.12, 0.06);
+            setTimeout(() => playTone(980, 'sine', 0.18, 0.06), 90);
+
+            factIndex = (factIndex + 1) % cosmicFacts.length;
+            const targetFact = cosmicFacts[factIndex];
+            const factEl = document.getElementById('cosmic-fact-text');
+            const sourceEl = document.getElementById('signal-source');
+            const barEl = document.getElementById('signal-bar');
+
+            sourceEl.textContent = `SUMBER: ${targetFact.source}`;
+            barEl.style.width = '15%';
+
+            const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789@#$%&*';
+            let iteration = 0;
+            clearInterval(scrambleInterval);
+
+            scrambleInterval = setInterval(() => {
+                factEl.textContent = targetFact.text
+                    .split('')
+                    .map((letter, index) => {
+                        if (letter === ' ') return ' ';
+                        if (index < iteration) return targetFact.text[index];
+                        return chars[Math.floor(Math.random() * chars.length)];
+                    })
+                    .join('');
+
+                const pct = Math.min(100, Math.round((iteration / targetFact.text.length) * 100));
+                barEl.style.width = `${pct}%`;
+
+                if (iteration >= targetFact.text.length) {
+                    clearInterval(scrambleInterval);
+                }
+                iteration += 2;
+            }, 22);
+        }
+
+        // ==========================================
+        // 6. MINI-GAME "WARP DRIVE: ASTEROID DODGE"
+        // ==========================================
+        const gameCanvas = document.getElementById('game-canvas');
+        const gameCtx = gameCanvas.getContext('2d');
+        let gameActive = false;
+        let score = 0;
+        let highScore = parseInt(localStorage.getItem('cosmos_highscore')) || 0;
+        document.getElementById('game-highscore').textContent = highScore;
+
+        let ship = { x: 200, y: 260, width: 28, height: 34, speed: 6 };
+        let asteroids = [];
+        let keys = { left: false, right: false };
+        let gameLoopId = null;
+
+        function resizeGameCanvas() {
+            const rect = gameCanvas.parentElement.getBoundingClientRect();
+            gameCanvas.width = rect.width;
+            gameCanvas.height = rect.height;
+            ship.y = gameCanvas.height - 46;
+            ship.x = Math.min(Math.max(20, ship.x), gameCanvas.width - 20);
+        }
+        window.addEventListener('resize', resizeGameCanvas);
+        resizeGameCanvas();
+
+        // Kontrol Keyboard & Sentuh
+        window.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') keys.left = true;
+            if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') keys.right = true;
+        });
+        window.addEventListener('keyup', (e) => {
+            if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') keys.left = false;
+            if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') keys.right = false;
+        });
+
+        const btnLeft = document.getElementById('btn-left');
+        const btnRight = document.getElementById('btn-right');
+        btnLeft.addEventListener('mousedown', () => keys.left = true);
+        btnLeft.addEventListener('mouseup', () => keys.left = false);
+        btnLeft.addEventListener('touchstart', (e) => { e.preventDefault(); keys.left = true; });
+        btnLeft.addEventListener('touchend', () => keys.left = false);
+
+        btnRight.addEventListener('mousedown', () => keys.right = true);
+        btnRight.addEventListener('mouseup', () => keys.right = false);
+        btnRight.addEventListener('touchstart', (e) => { e.preventDefault(); keys.right = true; });
+        btnRight.addEventListener('touchend', () => keys.right = false);
+
+        // Kontrol gerak langsung via kursor/sentuhan di dalam canvas game
+        gameCanvas.addEventListener('mousemove', (e) => {
+            if (!gameActive) return;
+            const rect = gameCanvas.getBoundingClientRect();
+            ship.x = e.clientX - rect.left;
+        });
+        gameCanvas.addEventListener('touchmove', (e) => {
+            if (!gameActive) return;
+            const rect = gameCanvas.getBoundingClientRect();
+            ship.x = e.touches[0].clientX - rect.left;
+        }, { passive: true });
+
+        function startGame() {
+            resizeGameCanvas();
+            gameActive = true;
+            score = 0;
+            asteroids = [];
+            ship.x = gameCanvas.width / 2;
+            document.getElementById('game-score').textContent = '0';
+            document.getElementById('game-overlay').classList.add('hidden');
+            playTone(580, 'triangle', 0.25, 0.08);
+            cancelAnimationFrame(gameLoopId);
+            updateGame();
+        }
+
+        function endGame() {
+            gameActive = false;
+            playTone(130, 'sawtooth', 0.45, 0.14);
+
+            if (score > highScore) {
+                highScore = score;
+                localStorage.setItem('cosmos_highscore', highScore);
+                document.getElementById('game-highscore').textContent = highScore;
+            }
+
+            const overlay = document.getElementById('game-overlay');
+            document.getElementById('game-overlay-title').textContent = 'LAMBUNG PESAWAT TERTABRAK!';
+            document.getElementById('game-overlay-desc').innerHTML = `Skor akhir misi Anda: <strong class="text-cyan-400 font-mono text-base">${score}</strong>. Siap memecahkan rekor tertinggi?`;
+            overlay.classList.remove('hidden');
+        }
+
+        function updateGame() {
+            if (!gameActive) return;
+            gameCtx.clearRect(0, 0, gameCanvas.width, gameCanvas.height);
+
+            // Efek garis kecepatan warp di latar game
+            gameCtx.strokeStyle = 'rgba(0, 240, 255, 0.12)';
+            gameCtx.lineWidth = 1;
+            for (let i = 0; i < 6; i++) {
+                const lx = (i * 137 + score * 3) % gameCanvas.width;
+                const ly = (score * 9 + i * 70) % gameCanvas.height;
+                gameCtx.beginPath();
+                gameCtx.moveTo(lx, ly);
+                gameCtx.lineTo(lx, ly + 25);
+                gameCtx.stroke();
+            }
+
+            // Gerak pesawat
+            if (keys.left) ship.x -= ship.speed;
+            if (keys.right) ship.x += ship.speed;
+            ship.x = Math.max(20, Math.min(gameCanvas.width - 20, ship.x));
+
+            // Gambar Pesawat Futuristik
+            gameCtx.save();
+            gameCtx.translate(ship.x, ship.y);
+            // Api pendorong
+            gameCtx.beginPath();
+            gameCtx.moveTo(-6, 14);
+            gameCtx.lineTo(0, 24 + Math.random() * 8);
+            gameCtx.lineTo(6, 14);
+            gameCtx.fillStyle = '#ffb703';
+            gameCtx.fill();
+
+            // Badan pesawat
+            gameCtx.beginPath();
+            gameCtx.moveTo(0, -18);
+            gameCtx.lineTo(15, 14);
+            gameCtx.lineTo(0, 8);
+            gameCtx.lineTo(-15, 14);
+            gameCtx.closePath();
+            gameCtx.fillStyle = '#00f0ff';
+            gameCtx.fill();
+            gameCtx.restore();
+
+            // Munculkan asteroid secara bertahap
+            const spawnRate = Math.min(0.11, 0.035 + score * 0.00015);
+            if (Math.random() < spawnRate) {
+                const r = Math.random() * 14 + 10;
+                asteroids.push({
+                    x: Math.random() * (gameCanvas.width - r * 2) + r,
+                    y: -r,
+                    radius: r,
+                    speed: Math.random() * 2.8 + 2.6 + (score * 0.015),
+                    color: Math.random() > 0.3 ? '#9d4edd' : '#f43f5e'
+                });
+            }
+
+            // Update & gambar asteroid
+            for (let i = asteroids.length - 1; i >= 0; i--) {
+                const a = asteroids[i];
+                a.y += a.speed;
+
+                gameCtx.beginPath();
+                gameCtx.arc(a.x, a.y, a.radius, 0, Math.PI * 2);
+                gameCtx.fillStyle = '#1e1b4b';
+                gameCtx.fill();
+                gameCtx.lineWidth = 2;
+                gameCtx.strokeStyle = a.color;
+                gameCtx.stroke();
+
+                // Deteksi tabrakan
+                const dx = ship.x - a.x;
+                const dy = ship.y - a.y;
+                const dist = Math.sqrt(dx * dx + dy * dy);
+                if (dist < a.radius + 11) {
+                    endGame();
+                    return;
+                }
+
+                // Lolos asteroid -> tambah skor
+                if (a.y - a.radius > gameCanvas.height) {
+                    asteroids.splice(i, 1);
+                    score += 10;
+                    document.getElementById('game-score').textContent = score;
+                }
+            }
+
+            gameLoopId = requestAnimationFrame(updateGame);
+        }
+    </script>
+</body>
+</html>
